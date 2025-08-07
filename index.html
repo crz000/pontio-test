@@ -1,0 +1,709 @@
+<html><head><meta http-equiv="Content-Type" content="text/html; charset=utf-8"/><title>Optimización de proceso de Validación de Instalación - Pontio | Carlos Ruiz</title><style>
+/* cspell:disable-file */
+/* webkit printing magic: print all background colors */
+html {
+	-webkit-print-color-adjust: exact;
+}
+* {
+	box-sizing: border-box;
+	-webkit-print-color-adjust: exact;
+}
+
+html,
+body {
+	margin: 0;
+	padding: 0;
+}
+@media only screen {
+	body {
+		margin: 2em auto;
+		max-width: 900px;
+		color: rgb(55, 53, 47);
+	}
+}
+
+body {
+	line-height: 1.5;
+	white-space: pre-wrap;
+}
+
+a,
+a.visited {
+	color: inherit;
+	text-decoration: underline;
+}
+
+.pdf-relative-link-path {
+	font-size: 80%;
+	color: #444;
+}
+
+h1,
+h2,
+h3 {
+	letter-spacing: -0.01em;
+	line-height: 1.2;
+	font-weight: 600;
+	margin-bottom: 0;
+}
+
+.page-title {
+	font-size: 2.5rem;
+	font-weight: 700;
+	margin-top: 0;
+	margin-bottom: 0.75em;
+}
+
+h1 {
+	font-size: 1.875rem;
+	margin-top: 1.875rem;
+}
+
+h2 {
+	font-size: 1.5rem;
+	margin-top: 1.5rem;
+}
+
+h3 {
+	font-size: 1.25rem;
+	margin-top: 1.25rem;
+}
+
+.source {
+	border: 1px solid #ddd;
+	border-radius: 3px;
+	padding: 1.5em;
+	word-break: break-all;
+}
+
+.callout {
+	border-radius: 3px;
+	padding: 1rem;
+}
+
+figure {
+	margin: 1.25em 0;
+	page-break-inside: avoid;
+}
+
+figcaption {
+	opacity: 0.5;
+	font-size: 85%;
+	margin-top: 0.5em;
+}
+
+mark {
+	background-color: transparent;
+}
+
+.indented {
+	padding-left: 1.5em;
+}
+
+hr {
+	background: transparent;
+	display: block;
+	width: 100%;
+	height: 1px;
+	visibility: visible;
+	border: none;
+	border-bottom: 1px solid rgba(55, 53, 47, 0.09);
+}
+
+img {
+	max-width: 100%;
+}
+
+@media only print {
+	img {
+		max-height: 100vh;
+		object-fit: contain;
+	}
+}
+
+@page {
+	margin: 1in;
+}
+
+.collection-content {
+	font-size: 0.875rem;
+}
+
+.column-list {
+	display: flex;
+	justify-content: space-between;
+}
+
+.column {
+	padding: 0 1em;
+}
+
+.column:first-child {
+	padding-left: 0;
+}
+
+.column:last-child {
+	padding-right: 0;
+}
+
+.table_of_contents-item {
+	display: block;
+	font-size: 0.875rem;
+	line-height: 1.3;
+	padding: 0.125rem;
+}
+
+.table_of_contents-indent-1 {
+	margin-left: 1.5rem;
+}
+
+.table_of_contents-indent-2 {
+	margin-left: 3rem;
+}
+
+.table_of_contents-indent-3 {
+	margin-left: 4.5rem;
+}
+
+.table_of_contents-link {
+	text-decoration: none;
+	opacity: 0.7;
+	border-bottom: 1px solid rgba(55, 53, 47, 0.18);
+}
+
+table,
+th,
+td {
+	border: 1px solid rgba(55, 53, 47, 0.09);
+	border-collapse: collapse;
+}
+
+table {
+	border-left: none;
+	border-right: none;
+}
+
+th,
+td {
+	font-weight: normal;
+	padding: 0.25em 0.5em;
+	line-height: 1.5;
+	min-height: 1.5em;
+	text-align: left;
+}
+
+th {
+	color: rgba(55, 53, 47, 0.6);
+}
+
+ol,
+ul {
+	margin: 0;
+	margin-block-start: 0.6em;
+	margin-block-end: 0.6em;
+}
+
+li > ol:first-child,
+li > ul:first-child {
+	margin-block-start: 0.6em;
+}
+
+ul > li {
+	list-style: disc;
+}
+
+ul.to-do-list {
+	padding-inline-start: 0;
+}
+
+ul.to-do-list > li {
+	list-style: none;
+}
+
+.to-do-children-checked {
+	text-decoration: line-through;
+	opacity: 0.375;
+}
+
+ul.toggle > li {
+	list-style: none;
+}
+
+ul {
+	padding-inline-start: 1.7em;
+}
+
+ul > li {
+	padding-left: 0.1em;
+}
+
+ol {
+	padding-inline-start: 1.6em;
+}
+
+ol > li {
+	padding-left: 0.2em;
+}
+
+.mono ol {
+	padding-inline-start: 2em;
+}
+
+.mono ol > li {
+	text-indent: -0.4em;
+}
+
+.toggle {
+	padding-inline-start: 0em;
+	list-style-type: none;
+}
+
+/* Indent toggle children */
+.toggle > li > details {
+	padding-left: 1.7em;
+}
+
+.toggle > li > details > summary {
+	margin-left: -1.1em;
+}
+
+.selected-value {
+	display: inline-block;
+	padding: 0 0.5em;
+	background: rgba(206, 205, 202, 0.5);
+	border-radius: 3px;
+	margin-right: 0.5em;
+	margin-top: 0.3em;
+	margin-bottom: 0.3em;
+	white-space: nowrap;
+}
+
+.collection-title {
+	display: inline-block;
+	margin-right: 1em;
+}
+
+.page-description {
+	margin-bottom: 2em;
+}
+
+.simple-table {
+	margin-top: 1em;
+	font-size: 0.875rem;
+	empty-cells: show;
+}
+.simple-table td {
+	height: 29px;
+	min-width: 120px;
+}
+
+.simple-table th {
+	height: 29px;
+	min-width: 120px;
+}
+
+.simple-table-header-color {
+	background: rgb(247, 246, 243);
+	color: black;
+}
+.simple-table-header {
+	font-weight: 500;
+}
+
+time {
+	opacity: 0.5;
+}
+
+.icon {
+	display: inline-block;
+	max-width: 1.2em;
+	max-height: 1.2em;
+	text-decoration: none;
+	vertical-align: text-bottom;
+	margin-right: 0.5em;
+}
+
+img.icon {
+	border-radius: 3px;
+}
+
+.user-icon {
+	width: 1.5em;
+	height: 1.5em;
+	border-radius: 100%;
+	margin-right: 0.5rem;
+}
+
+.user-icon-inner {
+	font-size: 0.8em;
+}
+
+.text-icon {
+	border: 1px solid #000;
+	text-align: center;
+}
+
+.page-cover-image {
+	display: block;
+	object-fit: cover;
+	width: 100%;
+	max-height: 30vh;
+}
+
+.page-header-icon {
+	font-size: 3rem;
+	margin-bottom: 1rem;
+}
+
+.page-header-icon-with-cover {
+	margin-top: -0.72em;
+	margin-left: 0.07em;
+}
+
+.page-header-icon img {
+	border-radius: 3px;
+}
+
+.link-to-page {
+	margin: 1em 0;
+	padding: 0;
+	border: none;
+	font-weight: 500;
+}
+
+p > .user {
+	opacity: 0.5;
+}
+
+td > .user,
+td > time {
+	white-space: nowrap;
+}
+
+input[type="checkbox"] {
+	transform: scale(1.5);
+	margin-right: 0.6em;
+	vertical-align: middle;
+}
+
+p {
+	margin-top: 0.5em;
+	margin-bottom: 0.5em;
+}
+
+.image {
+	border: none;
+	margin: 1.5em 0;
+	padding: 0;
+	border-radius: 0;
+	text-align: center;
+}
+
+.code,
+code {
+	background: rgba(135, 131, 120, 0.15);
+	border-radius: 3px;
+	padding: 0.2em 0.4em;
+	border-radius: 3px;
+	font-size: 85%;
+	tab-size: 2;
+}
+
+code {
+	color: #eb5757;
+}
+
+.code {
+	padding: 1.5em 1em;
+}
+
+.code-wrap {
+	white-space: pre-wrap;
+	word-break: break-all;
+}
+
+.code > code {
+	background: none;
+	padding: 0;
+	font-size: 100%;
+	color: inherit;
+}
+
+blockquote {
+	font-size: 1.25em;
+	margin: 1em 0;
+	padding-left: 1em;
+	border-left: 3px solid rgb(55, 53, 47);
+}
+
+.bookmark {
+	text-decoration: none;
+	max-height: 8em;
+	padding: 0;
+	display: flex;
+	width: 100%;
+	align-items: stretch;
+}
+
+.bookmark-title {
+	font-size: 0.85em;
+	overflow: hidden;
+	text-overflow: ellipsis;
+	height: 1.75em;
+	white-space: nowrap;
+}
+
+.bookmark-text {
+	display: flex;
+	flex-direction: column;
+}
+
+.bookmark-info {
+	flex: 4 1 180px;
+	padding: 12px 14px 14px;
+	display: flex;
+	flex-direction: column;
+	justify-content: space-between;
+}
+
+.bookmark-image {
+	width: 33%;
+	flex: 1 1 180px;
+	display: block;
+	position: relative;
+	object-fit: cover;
+	border-radius: 1px;
+}
+
+.bookmark-description {
+	color: rgba(55, 53, 47, 0.6);
+	font-size: 0.75em;
+	overflow: hidden;
+	max-height: 4.5em;
+	word-break: break-word;
+}
+
+.bookmark-href {
+	font-size: 0.75em;
+	margin-top: 0.25em;
+}
+
+.sans { font-family: ui-sans-serif, -apple-system, BlinkMacSystemFont, "Segoe UI Variable Display", "Segoe UI", Helvetica, "Apple Color Emoji", Arial, sans-serif, "Segoe UI Emoji", "Segoe UI Symbol"; }
+.code { font-family: "SFMono-Regular", Menlo, Consolas, "PT Mono", "Liberation Mono", Courier, monospace; }
+.serif { font-family: Lyon-Text, Georgia, ui-serif, serif; }
+.mono { font-family: iawriter-mono, Nitti, Menlo, Courier, monospace; }
+.pdf .sans { font-family: Inter, ui-sans-serif, -apple-system, BlinkMacSystemFont, "Segoe UI Variable Display", "Segoe UI", Helvetica, "Apple Color Emoji", Arial, sans-serif, "Segoe UI Emoji", "Segoe UI Symbol", 'Twemoji', 'Noto Color Emoji', 'Noto Sans CJK JP'; }
+.pdf:lang(zh-CN) .sans { font-family: Inter, ui-sans-serif, -apple-system, BlinkMacSystemFont, "Segoe UI Variable Display", "Segoe UI", Helvetica, "Apple Color Emoji", Arial, sans-serif, "Segoe UI Emoji", "Segoe UI Symbol", 'Twemoji', 'Noto Color Emoji', 'Noto Sans CJK SC'; }
+.pdf:lang(zh-TW) .sans { font-family: Inter, ui-sans-serif, -apple-system, BlinkMacSystemFont, "Segoe UI Variable Display", "Segoe UI", Helvetica, "Apple Color Emoji", Arial, sans-serif, "Segoe UI Emoji", "Segoe UI Symbol", 'Twemoji', 'Noto Color Emoji', 'Noto Sans CJK TC'; }
+.pdf:lang(ko-KR) .sans { font-family: Inter, ui-sans-serif, -apple-system, BlinkMacSystemFont, "Segoe UI Variable Display", "Segoe UI", Helvetica, "Apple Color Emoji", Arial, sans-serif, "Segoe UI Emoji", "Segoe UI Symbol", 'Twemoji', 'Noto Color Emoji', 'Noto Sans CJK KR'; }
+.pdf .code { font-family: Source Code Pro, "SFMono-Regular", Menlo, Consolas, "PT Mono", "Liberation Mono", Courier, monospace, 'Twemoji', 'Noto Color Emoji', 'Noto Sans Mono CJK JP'; }
+.pdf:lang(zh-CN) .code { font-family: Source Code Pro, "SFMono-Regular", Menlo, Consolas, "PT Mono", "Liberation Mono", Courier, monospace, 'Twemoji', 'Noto Color Emoji', 'Noto Sans Mono CJK SC'; }
+.pdf:lang(zh-TW) .code { font-family: Source Code Pro, "SFMono-Regular", Menlo, Consolas, "PT Mono", "Liberation Mono", Courier, monospace, 'Twemoji', 'Noto Color Emoji', 'Noto Sans Mono CJK TC'; }
+.pdf:lang(ko-KR) .code { font-family: Source Code Pro, "SFMono-Regular", Menlo, Consolas, "PT Mono", "Liberation Mono", Courier, monospace, 'Twemoji', 'Noto Color Emoji', 'Noto Sans Mono CJK KR'; }
+.pdf .serif { font-family: PT Serif, Lyon-Text, Georgia, ui-serif, serif, 'Twemoji', 'Noto Color Emoji', 'Noto Serif CJK JP'; }
+.pdf:lang(zh-CN) .serif { font-family: PT Serif, Lyon-Text, Georgia, ui-serif, serif, 'Twemoji', 'Noto Color Emoji', 'Noto Serif CJK SC'; }
+.pdf:lang(zh-TW) .serif { font-family: PT Serif, Lyon-Text, Georgia, ui-serif, serif, 'Twemoji', 'Noto Color Emoji', 'Noto Serif CJK TC'; }
+.pdf:lang(ko-KR) .serif { font-family: PT Serif, Lyon-Text, Georgia, ui-serif, serif, 'Twemoji', 'Noto Color Emoji', 'Noto Serif CJK KR'; }
+.pdf .mono { font-family: PT Mono, iawriter-mono, Nitti, Menlo, Courier, monospace, 'Twemoji', 'Noto Color Emoji', 'Noto Sans Mono CJK JP'; }
+.pdf:lang(zh-CN) .mono { font-family: PT Mono, iawriter-mono, Nitti, Menlo, Courier, monospace, 'Twemoji', 'Noto Color Emoji', 'Noto Sans Mono CJK SC'; }
+.pdf:lang(zh-TW) .mono { font-family: PT Mono, iawriter-mono, Nitti, Menlo, Courier, monospace, 'Twemoji', 'Noto Color Emoji', 'Noto Sans Mono CJK TC'; }
+.pdf:lang(ko-KR) .mono { font-family: PT Mono, iawriter-mono, Nitti, Menlo, Courier, monospace, 'Twemoji', 'Noto Color Emoji', 'Noto Sans Mono CJK KR'; }
+.highlight-default {
+	color: rgba(50, 48, 44, 1);
+}
+.highlight-gray {
+	color: rgba(115, 114, 110, 1);
+	fill: rgba(115, 114, 110, 1);
+}
+.highlight-brown {
+	color: rgba(159, 107, 83, 1);
+	fill: rgba(159, 107, 83, 1);
+}
+.highlight-orange {
+	color: rgba(217, 115, 13, 1);
+	fill: rgba(217, 115, 13, 1);
+}
+.highlight-yellow {
+	color: rgba(203, 145, 47, 1);
+	fill: rgba(203, 145, 47, 1);
+}
+.highlight-teal {
+	color: rgba(68, 131, 97, 1);
+	fill: rgba(68, 131, 97, 1);
+}
+.highlight-blue {
+	color: rgba(51, 126, 169, 1);
+	fill: rgba(51, 126, 169, 1);
+}
+.highlight-purple {
+	color: rgba(144, 101, 176, 1);
+	fill: rgba(144, 101, 176, 1);
+}
+.highlight-pink {
+	color: rgba(193, 76, 138, 1);
+	fill: rgba(193, 76, 138, 1);
+}
+.highlight-red {
+	color: rgba(205, 60, 58, 1);
+	fill: rgba(205, 60, 58, 1);
+}
+.highlight-default_background {
+	color: rgba(50, 48, 44, 1);
+}
+.highlight-gray_background {
+	background: rgba(248, 248, 247, 1);
+}
+.highlight-brown_background {
+	background: rgba(244, 238, 238, 1);
+}
+.highlight-orange_background {
+	background: rgba(251, 236, 221, 1);
+}
+.highlight-yellow_background {
+	background: rgba(251, 243, 219, 1);
+}
+.highlight-teal_background {
+	background: rgba(237, 243, 236, 1);
+}
+.highlight-blue_background {
+	background: rgba(231, 243, 248, 1);
+}
+.highlight-purple_background {
+	background: rgba(248, 243, 252, 1);
+}
+.highlight-pink_background {
+	background: rgba(252, 241, 246, 1);
+}
+.highlight-red_background {
+	background: rgba(253, 235, 236, 1);
+}
+.block-color-default {
+	color: inherit;
+	fill: inherit;
+}
+.block-color-gray {
+	color: rgba(115, 114, 110, 1);
+	fill: rgba(115, 114, 110, 1);
+}
+.block-color-brown {
+	color: rgba(159, 107, 83, 1);
+	fill: rgba(159, 107, 83, 1);
+}
+.block-color-orange {
+	color: rgba(217, 115, 13, 1);
+	fill: rgba(217, 115, 13, 1);
+}
+.block-color-yellow {
+	color: rgba(203, 145, 47, 1);
+	fill: rgba(203, 145, 47, 1);
+}
+.block-color-teal {
+	color: rgba(68, 131, 97, 1);
+	fill: rgba(68, 131, 97, 1);
+}
+.block-color-blue {
+	color: rgba(51, 126, 169, 1);
+	fill: rgba(51, 126, 169, 1);
+}
+.block-color-purple {
+	color: rgba(144, 101, 176, 1);
+	fill: rgba(144, 101, 176, 1);
+}
+.block-color-pink {
+	color: rgba(193, 76, 138, 1);
+	fill: rgba(193, 76, 138, 1);
+}
+.block-color-red {
+	color: rgba(205, 60, 58, 1);
+	fill: rgba(205, 60, 58, 1);
+}
+.block-color-default_background {
+	color: inherit;
+	fill: inherit;
+}
+.block-color-gray_background {
+	background: rgba(248, 248, 247, 1);
+}
+.block-color-brown_background {
+	background: rgba(244, 238, 238, 1);
+}
+.block-color-orange_background {
+	background: rgba(251, 236, 221, 1);
+}
+.block-color-yellow_background {
+	background: rgba(251, 243, 219, 1);
+}
+.block-color-teal_background {
+	background: rgba(237, 243, 236, 1);
+}
+.block-color-blue_background {
+	background: rgba(231, 243, 248, 1);
+}
+.block-color-purple_background {
+	background: rgba(248, 243, 252, 1);
+}
+.block-color-pink_background {
+	background: rgba(252, 241, 246, 1);
+}
+.block-color-red_background {
+	background: rgba(253, 235, 236, 1);
+}
+.select-value-color-default { background-color: rgba(84, 72, 49, 0.08); }
+.select-value-color-gray { background-color: rgba(84, 72, 49, 0.15); }
+.select-value-color-brown { background-color: rgba(210, 162, 141, 0.35); }
+.select-value-color-orange { background-color: rgba(224, 124, 57, 0.27); }
+.select-value-color-yellow { background-color: rgba(236, 191, 66, 0.39); }
+.select-value-color-green { background-color: rgba(123, 183, 129, 0.27); }
+.select-value-color-blue { background-color: rgba(93, 165, 206, 0.27); }
+.select-value-color-purple { background-color: rgba(168, 129, 197, 0.27); }
+.select-value-color-pink { background-color: rgba(225, 136, 179, 0.27); }
+.select-value-color-red { background-color: rgba(244, 171, 159, 0.4); }
+
+.checkbox {
+	display: inline-flex;
+	vertical-align: text-bottom;
+	width: 16;
+	height: 16;
+	background-size: 16px;
+	margin-left: 2px;
+	margin-right: 5px;
+}
+
+.checkbox-on {
+	background-image: url("data:image/svg+xml;charset=UTF-8,%3Csvg%20width%3D%2216%22%20height%3D%2216%22%20viewBox%3D%220%200%2016%2016%22%20fill%3D%22none%22%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%3E%0A%3Crect%20width%3D%2216%22%20height%3D%2216%22%20fill%3D%22%2358A9D7%22%2F%3E%0A%3Cpath%20d%3D%22M6.71429%2012.2852L14%204.9995L12.7143%203.71436L6.71429%209.71378L3.28571%206.2831L2%207.57092L6.71429%2012.2852Z%22%20fill%3D%22white%22%2F%3E%0A%3C%2Fsvg%3E");
+}
+
+.checkbox-off {
+	background-image: url("data:image/svg+xml;charset=UTF-8,%3Csvg%20width%3D%2216%22%20height%3D%2216%22%20viewBox%3D%220%200%2016%2016%22%20fill%3D%22none%22%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%3E%0A%3Crect%20x%3D%220.75%22%20y%3D%220.75%22%20width%3D%2214.5%22%20height%3D%2214.5%22%20fill%3D%22white%22%20stroke%3D%22%2336352F%22%20stroke-width%3D%221.5%22%2F%3E%0A%3C%2Fsvg%3E");
+}
+	
+</style></head><body><article id="245817c4-2e2d-8087-9994-e3b4c1413467" class="page sans"><header><img class="page-cover-image" src="https://images.unsplash.com/photo-1615232714706-6b3adc67138b?ixlib=rb-4.1.0&amp;q=85&amp;fm=jpg&amp;crop=entropy&amp;cs=srgb" style="object-position:center 33.32000000000001%"/><div class="page-header-icon page-header-icon-with-cover"><span class="icon">🔋</span></div><h1 class="page-title">Optimización de proceso de Validación de Instalación - Pontio | Carlos Ruiz</h1><p class="page-description"></p></header><div class="page-body"><div id="247817c4-2e2d-80f0-b7b2-ced1a25c97b3" class="column-list"><div id="247817c4-2e2d-80e7-bca4-d36fc6cbd8d5" style="width:62.5%" class="column"><p id="247817c4-2e2d-80bd-803c-f9afd1b4a9e5" class=""><mark class="highlight-gray">Por: Carlos Ruiz - Product Manager</mark></p></div><div id="247817c4-2e2d-801f-91d1-f590cd043860" style="width:25%" class="column"><p id="247817c4-2e2d-808c-997a-f1c95de6e15d" class="">
+</p></div><div id="247817c4-2e2d-802a-80a9-e4d130003547" style="width:12.500000000000005%" class="column"><p id="247817c4-2e2d-80bd-821c-c3ee56fb99df" class="">
+</p></div></div><p id="248817c4-2e2d-80c4-b83e-cabdb7127dbc" class="">
+</p><h2 id="245817c4-2e2d-805f-8f74-e91f8b5f6d7b" class="">Problema</h2><p id="245817c4-2e2d-805d-88d8-ef453005a567" class="">El proceso de validación tiene retrasos que pueden extenderlo hasta 28 días después de la instalación, afectando la relación con los instaladores y fricciones entre todos los actores del proceso.</p><hr id="246817c4-2e2d-8085-b7e1-e1cfbf2ada38"/><h2 id="245817c4-2e2d-800d-8337-f3639e37f8fa" class="">1. Diagnóstico del problema</h2><h3 id="245817c4-2e2d-808f-81e9-e64d875c5e88" class="">💭 Hipótesis</h3><ul id="245817c4-2e2d-8077-840b-c3827b54d499" class="bulleted-list"><li style="list-style-type:disc">Instaladores:<ul id="245817c4-2e2d-8021-83c1-fc5f0fc13536" class="bulleted-list"><li style="list-style-type:circle">Adjuntan los documentos y evidencias incompletos o con problemas.</li></ul><ul id="245817c4-2e2d-8056-840b-fbd888cd85d1" class="bulleted-list"><li style="list-style-type:circle">No finalizan la instalación apropiadamente y a tiempo.</li></ul><ul id="245817c4-2e2d-8030-933b-d5d0463fcaa5" class="bulleted-list"><li style="list-style-type:circle">No cuentan con las herramientas o flujos adaptados para su perfil.</li></ul></li></ul><ul id="245817c4-2e2d-808a-85e3-d28c9da5ab2d" class="bulleted-list"><li style="list-style-type:disc">Los Revisores:<ul id="245817c4-2e2d-80af-bbf7-e194f8de03ee" class="bulleted-list"><li style="list-style-type:circle">Necesitan herramientas automáticas para procesar la numerosa documentación que deben revisar a mano</li></ul><ul id="245817c4-2e2d-800e-a97a-eeeb5df713c9" class="bulleted-list"><li style="list-style-type:circle">El proceso para subsanar revisiones fallidas rompe el flujo y no les permite cerrar casos de manera fluida.</li></ul></li></ul><ul id="245817c4-2e2d-805f-8477-dfb471f5f6e9" class="bulleted-list"><li style="list-style-type:disc">Los clientes no tienen clara su participación en el proceso de validación.</li></ul><h3 id="245817c4-2e2d-80e5-a35b-f2e8ba0671f8" class="">🚦Priorización de investigación</h3><p id="245817c4-2e2d-80d5-a9ae-f411a7f366a7" class="">Para atender las hipótesis de manera oportuna, es necesario establecer la <strong>confianza</strong> que se tiene en las hipótesis como causas reales de la ralentización del proceso, el <strong>impacto</strong> que tendría su solución en una mejora del proceso de validación y la facilidad en <strong>ejecución </strong>que implicaría resolverla por parte de los diferentes equipos involucrados.</p><p id="245817c4-2e2d-8087-908f-e887cbe905ba" class="">Por lo tanto, se usaría la técnica de <strong>ICE scoring</strong>, para hacer un cálculo de alto nivel de los tres factores mencionados, de manera que se puedan priorizar cuantitativamente.</p><p id="247817c4-2e2d-8029-b59b-da4fda75356f" class="">
+</p><table id="245817c4-2e2d-800a-9e95-e0155d9b01aa" class="simple-table"><thead class="simple-table-header"><tr id="245817c4-2e2d-80f2-b643-d7df3df942cf"><th id="f_M?" class="simple-table-header-color simple-table-header" style="width:395px">Hipótesis</th><th id="E&gt;ur" class="simple-table-header-color simple-table-header" style="width:76px">Impacto</th><th id="N`_{" class="simple-table-header-color simple-table-header" style="width:92px">Confianza</th><th id="Cv=M" class="simple-table-header-color simple-table-header" style="width:93px">Ejecución</th><th id="HPZ?" class="simple-table-header-color simple-table-header" style="width:70px">ICE </th></tr></thead><tbody><tr id="245817c4-2e2d-8050-b01f-c81040e26373"><td id="f_M?" class="" style="width:395px">Evidencias incompletas o con error</td><td id="E&gt;ur" class="" style="width:76px">10</td><td id="N`_{" class="" style="width:92px">7</td><td id="Cv=M" class="" style="width:93px">2</td><td id="HPZ?" class="" style="width:70px">140</td></tr><tr id="245817c4-2e2d-8000-9ca8-dfecdc24ce69"><td id="f_M?" class="" style="width:395px">Finalización oportuna de instalación</td><td id="E&gt;ur" class="" style="width:76px">8</td><td id="N`_{" class="" style="width:92px">5</td><td id="Cv=M" class="" style="width:93px">6</td><td id="HPZ?" class="" style="width:70px">240</td></tr><tr id="245817c4-2e2d-80e7-9b27-d3aa3f6befe2"><td id="f_M?" class="" style="width:395px">Flujos no adaptados al perfil de instalador</td><td id="E&gt;ur" class="" style="width:76px">10</td><td id="N`_{" class="" style="width:92px">8</td><td id="Cv=M" class="" style="width:93px">4</td><td id="HPZ?" class="" style="width:70px">320</td></tr><tr id="245817c4-2e2d-809d-8b72-f39255af5193"><td id="f_M?" class="" style="width:395px">Falta de herramientas automáticas para revisión</td><td id="E&gt;ur" class="" style="width:76px">8</td><td id="N`_{" class="" style="width:92px">7</td><td id="Cv=M" class="" style="width:93px">3</td><td id="HPZ?" class="" style="width:70px">168</td></tr><tr id="245817c4-2e2d-8058-bf5e-e4dd2f7e1c8c"><td id="f_M?" class="" style="width:395px">Fluidez en la subsanacion de revisiones fallidas</td><td id="E&gt;ur" class="" style="width:76px">6</td><td id="N`_{" class="" style="width:92px">6</td><td id="Cv=M" class="" style="width:93px">8</td><td id="HPZ?" class="" style="width:70px">288</td></tr><tr id="245817c4-2e2d-800e-aaf4-c2f2a1c3ad95"><td id="f_M?" class="" style="width:395px">Inclusión de clientes en el proceso de revisión</td><td id="E&gt;ur" class="" style="width:76px">3</td><td id="N`_{" class="" style="width:92px">3</td><td id="Cv=M" class="" style="width:93px">5</td><td id="HPZ?" class="" style="width:70px">45</td></tr></tbody></table><p id="245817c4-2e2d-8074-b171-f53292740f40" class="">Por lo tanto, según las prioridades las hipótesis a investigar serán:</p><ol type="1" id="245817c4-2e2d-8080-8427-c8c18d2151a0" class="numbered-list" start="1"><li>Flujos no adaptados al perfil de instalador</li></ol><ol type="1" id="245817c4-2e2d-8087-b238-d6b68a676a84" class="numbered-list" start="2"><li>Fluidez en la subsanacion de revisiones fallidas</li></ol><ol type="1" id="245817c4-2e2d-80cc-aeeb-f878499e84f6" class="numbered-list" start="3"><li>Finalización oportuna de instalación</li></ol><ol type="1" id="245817c4-2e2d-80dd-8987-fcee9e95d19c" class="numbered-list" start="4"><li>Falta de herramientas automáticas para revisión</li></ol><p id="247817c4-2e2d-8052-937b-c93c13e25c1b" class="">
+</p><hr id="246817c4-2e2d-8022-807b-f4827e14cca0"/><p id="248817c4-2e2d-8032-b6b0-daf9e20f43f2" class="">
+</p><h2 id="245817c4-2e2d-80f4-925c-e017ceb401d8" class="">2. Investigación y comprensión del usuario</h2><h3 id="247817c4-2e2d-802f-88f1-dd922458d983" class="">📋 Revisión Cualitativa y Documental</h3><p id="246817c4-2e2d-8041-b94b-c09e48d53a0f" class="">Es necesario entender el proceso detalladamente, sus actores y flujos y tareas para identificar los pasos críticos y detectar puntos de fricción y oportunidades. Para esto se puede <strong>analizar documentación existente</strong> y los flujos de trabajo dentro de la app de Pontio, constrastando con  <strong>entrevistas</strong> y <strong>shadowing</strong> a Instaladores, Clientes y Personal de operaciones.<br/><br/>En este caso se ha construido un Service Blueprint del paso “Finalizar Instalación” (As-is) con la información disponible y los supuestos necesarios:</p><figure id="247817c4-2e2d-8029-9791-c22003a0385d" class="image"><a href="Optimizacio%CC%81n%20de%20proceso%20de%20Validacio%CC%81n%20de%20Instala%20245817c42e2d80879994e3b4c1413467/As-is.png"><img style="width:672px" src="Optimizacio%CC%81n%20de%20proceso%20de%20Validacio%CC%81n%20de%20Instala%20245817c42e2d80879994e3b4c1413467/As-is.png"/></a></figure><p id="248817c4-2e2d-804a-883a-f3532134b42a" class="">
+</p><h3 id="247817c4-2e2d-80da-a2d3-dc9e87c73266" class="">📊 Análisis de Datos</h3><p id="246817c4-2e2d-80c3-a82c-d0cb9eb9d6e8" class="">Otra fuente valiosa de datos e insights a considerar es la <strong>data</strong> y <strong>métricas</strong> que se registran durante el proceso. Este <strong>análisis de datos</strong> es fundamental para identificar puntos de fricción y cuellos de botella en el proceso de validación de instalaciones, permitiendo conocer en qué etapas se concentra la mayor parte del tiempo de espera, detectar los errores más recurrentes en la documentación, y entender la frecuencia y causas de las subsanaciones. </p><p id="246817c4-2e2d-80db-8783-e37b4f3a6a90" class="">Además, posibilita <strong>segmentar</strong> a los <strong>usuarios</strong> según su comportamiento para descubrir patrones, buenas prácticas o necesidades específicas de soporte o capacitación e identificando aquellos que completan el proceso de forma fluida con los que enfrentan retrasos o rechazos frecuentes a quienes se puede entrevistar para entender sus decisiones y comportamiento.</p><p id="246817c4-2e2d-8017-b37d-ddbbf9b0fd38" class="">Este enfoque basado en datos facilita decisiones más precisas sobre qué optimizar, automatizar o rediseñar.</p><p id="248817c4-2e2d-80b2-904b-e537d75024bd" class="">
+</p><p id="248817c4-2e2d-80c9-aff4-c76c9a76a7d9" class="">
+</p><h3 id="246817c4-2e2d-800f-b9ad-cc5085fd1823" class="">🔍 Fricciones y oportunidades por etapa:</h3><p id="248817c4-2e2d-802f-bd11-eefb7ca687d1" class="">
+</p><p id="246817c4-2e2d-8022-8ab1-ce4377060d73" class=""><strong>1. Solicitud de Adelanto</strong></p><figure id="246817c4-2e2d-80de-9cd7-f4e14fcdd1c0" class="image"><a href="Optimizacio%CC%81n%20de%20proceso%20de%20Validacio%CC%81n%20de%20Instala%20245817c42e2d80879994e3b4c1413467/Screenshot_2025-08-05_at_4.35.08_PM.png"><img style="width:432px" src="Optimizacio%CC%81n%20de%20proceso%20de%20Validacio%CC%81n%20de%20Instala%20245817c42e2d80879994e3b4c1413467/Screenshot_2025-08-05_at_4.35.08_PM.png"/></a></figure><table id="246817c4-2e2d-80c7-a7c1-d85103e4becd" class="simple-table"><tbody><tr id="246817c4-2e2d-80f4-9ae3-c981502efbfd"><td id="[ZrX" class="" style="width:359px"><strong>Fricciones</strong></td><td id="Csby" class="" style="width:383px"><strong>Oportunidades</strong></td></tr><tr id="246817c4-2e2d-8033-95c5-c6d60299109a"><td id="[ZrX" class="" style="width:359px">El formulario puede ser percibido como largo o ambiguo para el instalador.</td><td id="Csby" class="" style="width:383px">Establecer la Solicitud de Adelanto como una etapa previa a Finalizar Instalación para guardar coherencia con el proceso</td></tr><tr id="246817c4-2e2d-8037-865d-f821c9ac1809"><td id="[ZrX" class="" style="width:359px">No hay validación automática de campos y archivos cargados</td><td id="Csby" class="" style="width:383px">Optimizar formularios con lógica condicional y validaciones en tiempo real.</td></tr><tr id="246817c4-2e2d-80f8-a9c8-fb61af7c0fbc"><td id="[ZrX" class="" style="width:359px"></td><td id="Csby" class="" style="width:383px">Aplicar validaciones automáticas</td></tr></tbody></table><p id="248817c4-2e2d-803f-837e-d62e8bae8c56" class="">
+</p><p id="246817c4-2e2d-8088-9395-c000c88c20b3" class=""><strong>2. Evidencias de la Instalación</strong></p><figure id="246817c4-2e2d-80fa-90b1-d359714cc6c4" class="image"><a href="Optimizacio%CC%81n%20de%20proceso%20de%20Validacio%CC%81n%20de%20Instala%20245817c42e2d80879994e3b4c1413467/Screenshot_2025-08-05_at_4.47.38_PM.png"><img style="width:384px" src="Optimizacio%CC%81n%20de%20proceso%20de%20Validacio%CC%81n%20de%20Instala%20245817c42e2d80879994e3b4c1413467/Screenshot_2025-08-05_at_4.47.38_PM.png"/></a></figure><table id="246817c4-2e2d-8008-a4c8-ebdae1c865ae" class="simple-table"><tbody><tr id="246817c4-2e2d-8038-bdda-e563c4d0dc66"><td id="[ZrX" class="" style="width:367px"><strong>Fricciones</strong></td><td id="Csby" class="" style="width:381px"><strong>Oportunidades</strong></td></tr><tr id="246817c4-2e2d-8043-bf8d-c67f63cd170a"><td id="[ZrX" class="" style="width:367px">El formulario puede ser percibido como confuso para el instalador.</td><td id="Csby" class="" style="width:381px">Agregar descripción de las evidencias posibles que se deben cargar</td></tr><tr id="246817c4-2e2d-8044-aebe-e0107ddadbb6"><td id="[ZrX" class="" style="width:367px">No hay instrucciones explícitas sobre los documentos y las restricciones de los mismos</td><td id="Csby" class="" style="width:381px">Agregar guías visuales de los documentos y fotos a cargar</td></tr><tr id="246817c4-2e2d-804c-acb5-cb3496c7b7a4"><td id="[ZrX" class="" style="width:367px">No hay validación automática de archivos cargados</td><td id="Csby" class="" style="width:381px">Establecer un flujo guíado del tipo wizard para cargar cada tipo de evidencia individualmente</td></tr><tr id="246817c4-2e2d-806c-9764-cd7a38d41cd6"><td id="[ZrX" class="" style="width:367px"></td><td id="Csby" class="" style="width:381px">Aplicar validaciones automáticas para archivos</td></tr><tr id="246817c4-2e2d-802f-bd28-f1dbcaf532d4"><td id="[ZrX" class="" style="width:367px"></td><td id="Csby" class="" style="width:381px">Reubicar esta etapa para que tenga mas peso en el proceso de Finalización</td></tr></tbody></table><p id="248817c4-2e2d-805e-8a60-d13178e5df9a" class="">
+</p><p id="246817c4-2e2d-804d-849d-ec27b853dca4" class=""><strong>3. Boletín Eléctrico</strong></p><figure id="246817c4-2e2d-80c6-88fb-e3945bbe36c4" class="image"><a href="Optimizacio%CC%81n%20de%20proceso%20de%20Validacio%CC%81n%20de%20Instala%20245817c42e2d80879994e3b4c1413467/Screenshot_2025-08-05_at_4.56.11_PM.png"><img style="width:384px" src="Optimizacio%CC%81n%20de%20proceso%20de%20Validacio%CC%81n%20de%20Instala%20245817c42e2d80879994e3b4c1413467/Screenshot_2025-08-05_at_4.56.11_PM.png"/></a></figure><table id="246817c4-2e2d-805b-bad0-c051ca108ab1" class="simple-table"><tbody><tr id="246817c4-2e2d-8056-bff1-db6f8aa0ad1d"><td id="[ZrX" class="" style="width:368px"><strong>Fricciones</strong></td><td id="Csby" class="" style="width:397px"><strong>Oportunidades</strong></td></tr><tr id="246817c4-2e2d-805c-b0bd-deb3ec4cee9c"><td id="[ZrX" class="" style="width:368px">El formulario puede ser percibido como confuso para el instalador.</td><td id="Csby" class="" style="width:397px">Agregar descripción del boletín y referencia visual</td></tr><tr id="246817c4-2e2d-800d-aa3f-c03d3211e8ad"><td id="[ZrX" class="" style="width:368px">No hay instrucciones explícitas sobre los documentos y las restricciones de los mismos, o necesidad del Justificante de presentación</td><td id="Csby" class="" style="width:397px">Agregar descripción del Justificante de Presentación ante Industria y referencia visual y campo opcional para cargarlo por separado</td></tr><tr id="246817c4-2e2d-80e6-b39e-c3a432f10b9a"><td id="[ZrX" class="" style="width:368px">No hay validación automática de archivos cargados</td><td id="Csby" class="" style="width:397px">Establecer un flujo guíado del tipo wizard para cargar cada documento individualmente</td></tr><tr id="246817c4-2e2d-8038-8f29-de3b724d422c"><td id="[ZrX" class="" style="width:368px"></td><td id="Csby" class="" style="width:397px">Aplicar validaciones automáticas para archivos</td></tr><tr id="246817c4-2e2d-80c9-82ce-ebf623a72059"><td id="[ZrX" class="" style="width:368px"></td><td id="Csby" class="" style="width:397px">Reubicar esta etapa para que tenga mas peso en el proceso de Finalización</td></tr></tbody></table><p id="248817c4-2e2d-80a7-9255-e4bd25295490" class="">
+</p><p id="246817c4-2e2d-806a-b14f-c355d61b8c18" class=""><strong>4. Solicitud de Pago Final</strong></p><figure id="246817c4-2e2d-80c1-b4b2-f1de3ff9aabd" class="image"><a href="Optimizacio%CC%81n%20de%20proceso%20de%20Validacio%CC%81n%20de%20Instala%20245817c42e2d80879994e3b4c1413467/Screenshot_2025-08-05_at_5.02.59_PM.png"><img style="width:384px" src="Optimizacio%CC%81n%20de%20proceso%20de%20Validacio%CC%81n%20de%20Instala%20245817c42e2d80879994e3b4c1413467/Screenshot_2025-08-05_at_5.02.59_PM.png"/></a></figure><table id="246817c4-2e2d-808b-9d0e-fed9b1ecf018" class="simple-table"><tbody><tr id="246817c4-2e2d-808c-87d1-f59ad33a2f9a"><td id="[ZrX" class="" style="width:374px"><strong>Fricciones</strong></td><td id="Csby" class="" style="width:402px"><strong>Oportunidades</strong></td></tr><tr id="246817c4-2e2d-80a8-9148-c8e0484db843"><td id="[ZrX" class="" style="width:374px">No hay validación automática de campos y archivos cargados</td><td id="Csby" class="" style="width:402px">Aplicar validaciones automáticas</td></tr><tr id="246817c4-2e2d-8000-8fe8-eb0c553481c3"><td id="[ZrX" class="" style="width:374px"></td><td id="Csby" class="" style="width:402px">Evaluar restringir solicitud agregando precondiciones obligatorias para incentivar la finalización oportuna</td></tr><tr id="246817c4-2e2d-80b6-8bcf-c30013d50136"><td id="[ZrX" class="" style="width:374px"></td><td id="Csby" class="" style="width:402px">Agregar advertencias de falta de documentos, evidencias o boletín al solicitar el pago final</td></tr></tbody></table><p id="248817c4-2e2d-8005-b4a7-d4feb6e8ae65" class="">
+</p><p id="246817c4-2e2d-80e8-b001-e874c7248e4b" class=""><strong>5. Validación de instalación</strong></p><table id="246817c4-2e2d-80ca-b943-dd58a5be54ab" class="simple-table"><tbody><tr id="246817c4-2e2d-801e-abbe-f6edf9f8886e"><td id="[ZrX" class="" style="width:381px"><strong>Fricciones</strong></td><td id="Csby" class="" style="width:394px"><strong>Oportunidades</strong></td></tr><tr id="246817c4-2e2d-805d-ac3f-ed498053caba"><td id="[ZrX" class="" style="width:381px">Proceso manual e irregular</td><td id="Csby" class="" style="width:394px">Aplicar validaciones automáticas en archivos</td></tr><tr id="246817c4-2e2d-8065-9c7a-fb7d19e48461"><td id="[ZrX" class="" style="width:381px">Archivos y formatos diferentes en cada instalación</td><td id="Csby" class="" style="width:394px">Precargado de campos de formularios para evitar errores</td></tr><tr id="246817c4-2e2d-805f-99ee-f664004db107"><td id="[ZrX" class="" style="width:381px">Errores recurrentes y repetición de validación de los mismos casos</td><td id="Csby" class="" style="width:394px">Flujo de carga de archivos tipo wizard con guías visuales para estandarización de formato</td></tr><tr id="246817c4-2e2d-80ab-99bb-fa072628fd10"><td id="[ZrX" class="" style="width:381px"></td><td id="Csby" class="" style="width:394px">Revisión y validación de archivos con herramientas inteligentes (ML, IA, OCR) durante la carga</td></tr><tr id="246817c4-2e2d-80c2-b908-f5b18b300dc1"><td id="[ZrX" class="" style="width:381px"></td><td id="Csby" class="" style="width:394px">Procesamiento y revisión de archivos automática para consolidar formatos y detectar errores evidentes previo a la revisión</td></tr></tbody></table><figure class="block-color-gray_background callout" style="white-space:pre-wrap;display:flex" id="248817c4-2e2d-80d9-b924-ceb02bd5072e"><div style="font-size:1.5em"><span class="icon">ℹ️</span></div><div style="width:100%"><p id="248817c4-2e2d-8051-97d8-e211ee27dc59" class="">Para las etapas <strong>6. Subsanar errores</strong> y <strong>7. Reintento de validación</strong>, se asume que reutilizan los flujos existentes en las etapas <strong>2, 3 y 4</strong>, sin necesidad de incorporar nuevos pasos en la interfaz.</p></div></figure><hr id="246817c4-2e2d-808d-972c-eaee408f2b09"/><p id="248817c4-2e2d-8071-b1f4-d37dd5693aff" class="">
+</p><h2 id="246817c4-2e2d-801e-8f52-ea9a6e711fb6" class="">3. Propuesta de solución</h2><h3 id="247817c4-2e2d-80a9-afa6-d3697d7b5165" class="">🗺️ Service Blueprint</h3><p id="246817c4-2e2d-8069-a1f3-ee4a175083c4" class="">Service Blueprint del paso “Finalizar Instalación” (To-be) incluyendo las mejoras propuestas:</p><figure id="247817c4-2e2d-80da-8751-df8c9259f370" class="image"><a href="Optimizacio%CC%81n%20de%20proceso%20de%20Validacio%CC%81n%20de%20Instala%20245817c42e2d80879994e3b4c1413467/To-br.png"><img style="width:816px" src="Optimizacio%CC%81n%20de%20proceso%20de%20Validacio%CC%81n%20de%20Instala%20245817c42e2d80879994e3b4c1413467/To-br.png"/></a></figure><h3 id="246817c4-2e2d-801f-82ff-d233522b5603" class="">💡 Mejoras clave</h3><ul id="246817c4-2e2d-80f2-9276-c13a6256f485" class="bulleted-list"><li style="list-style-type:disc">Se añaden <strong>instrucciones y guías visuales </strong>durante la carga de archivo para que los instaladores tengan certeza de los archivos a agregar.</li></ul><ul id="246817c4-2e2d-8027-a8f6-c01ef22a2ad7" class="bulleted-list"><li style="list-style-type:disc">Se añade <strong>validación proactiva</strong> en el frontend para reducir errores.</li></ul><ul id="246817c4-2e2d-80bd-b806-f222f66d6350" class="bulleted-list"><li style="list-style-type:disc">El <strong>revisor humano</strong> se concentra solo en <strong>casos complejos o con fallos</strong>.</li></ul><ul id="246817c4-2e2d-8018-881b-c6b8bf482f8c" class="bulleted-list"><li style="list-style-type:disc">Se reduce el número de interacciones de subsanación gracias a indicaciones específicas marcadas en la app.</li></ul><ul id="246817c4-2e2d-8054-a614-e0941ff3cbfe" class="bulleted-list"><li style="list-style-type:disc">Se introduce trazabilidad por etapa y notificaciones que mejoran la transparencia y participación oportuna.</li></ul><ul id="246817c4-2e2d-8038-90b1-c0d63d3d7862" class="bulleted-list"><li style="list-style-type:disc">Posibilidad de aplicar modelos de IA para auto-revisión y detección de errores del lado del instalador escalable en el futuro.</li></ul><p id="246817c4-2e2d-8092-b279-d8ee7bcc9428" class="">
+</p><hr id="246817c4-2e2d-80bd-88ba-d764ba2f78fb"/><p id="248817c4-2e2d-8086-b056-ef055f831b88" class="">
+</p><h2 id="246817c4-2e2d-806b-b6e4-e83a48898c20" class="">4. Métricas de éxito</h2><h3 id="246817c4-2e2d-80df-9126-ebbbfab264fd" class="">🏅 <strong>Éxito operacional:</strong></h3><ul id="246817c4-2e2d-80b2-b7af-c1a5a99856af" class="bulleted-list"><li style="list-style-type:disc">Tiempo promedio de validación de instalación ≤ 5 días</li></ul><ul id="246817c4-2e2d-800b-bd5e-cd96563de7c7" class="bulleted-list"><li style="list-style-type:disc">Tasa de instalaciones que requieren al menos una subsanacion ≤ 20%</li></ul><ul id="246817c4-2e2d-808c-ba08-c010c98859d2" class="bulleted-list"><li style="list-style-type:disc">Promedio de subsanaciones por instalación ≤ 1Falsos positivos derivados de la IA</li></ul><ul id="246817c4-2e2d-80af-9421-ec2c9646b78e" class="bulleted-list"><li style="list-style-type:disc">Falsos positivos derivados de la revisión de IA ≤ 10%</li></ul><ul id="246817c4-2e2d-80b0-8c49-eb9d5622665e" class="bulleted-list"><li style="list-style-type:disc">Total de instalaciones validadas semanalmante</li></ul><p id="246817c4-2e2d-800c-ab66-d1377a41ee0c" class="">
+</p><h3 id="246817c4-2e2d-8084-a154-e2e6f1e9846e" class="">👤 Experiencia del usuario:</h3><ul id="246817c4-2e2d-80ae-a7f8-d6a1c0f6104a" class="bulleted-list"><li style="list-style-type:disc">CSAT de instaladores sobre el proceso de validación ≥ 4.2</li></ul><ul id="246817c4-2e2d-8051-bf74-e0f864aa339c" class="bulleted-list"><li style="list-style-type:disc">Tiempo promedio desde la Solicitud del adelanto hasta la Solicitud del pago final</li></ul><ul id="246817c4-2e2d-8087-98b5-f2331465cd4a" class="bulleted-list"><li style="list-style-type:disc">Tasa de errores detectados por IA antes de envío ≥ 50%</li></ul><p id="246817c4-2e2d-80b9-b69b-c84caec16492" class="">
+</p><h3 id="246817c4-2e2d-8078-b9d5-d01d89a2c381" class="">📈 Impacto de Negocio</h3><ul id="246817c4-2e2d-80e7-a4f4-f5af8515f8b5" class="bulleted-list"><li style="list-style-type:disc">Tiempo de ciclo de financiación (desde aprobación hasta pago final)</li></ul><ul id="246817c4-2e2d-800b-a77e-ffd23f4907a2" class="bulleted-list"><li style="list-style-type:disc">Abandono del proceso de Finalización ≤ 10%</li></ul><p id="246817c4-2e2d-80cf-bf60-f51953474404" class="">
+</p><hr id="246817c4-2e2d-80f5-9906-efcdd88fb070"/><p id="248817c4-2e2d-808b-9325-e240577105ae" class="">
+</p><h2 id="246817c4-2e2d-8021-ab50-c6ad047895d7" class="">5. Plan de ejecución</h2><h3 id="246817c4-2e2d-8090-975f-fc815a0c455e" class="">🚌 Equipo:</h3><table id="246817c4-2e2d-8059-af15-d5256b269c46" class="simple-table"><tbody><tr id="246817c4-2e2d-80e6-a67f-f229e1861801"><td id="iEf|" class="" style="width:35px"></td><td id="O&lt;TH" class="" style="width:159px"><strong>Rol</strong></td><td id="iMob" class="" style="width:358px"><strong>Responsabilidades</strong></td><td id="uQEd" class=""><strong>Dedicación</strong></td></tr><tr id="246817c4-2e2d-802b-aa55-f3a194554313"><td id="iEf|" class="" style="width:35px">1</td><td id="O&lt;TH" class="" style="width:159px">Product Owner</td><td id="iMob" class="" style="width:358px">Priorización, descubrimiento, alineación con stakeholders, definición de estrategia y validación.</td><td id="uQEd" class="">100%</td></tr><tr id="246817c4-2e2d-8078-a815-ce5f863f5ab6"><td id="iEf|" class="" style="width:35px">1</td><td id="O&lt;TH" class="" style="width:159px">Diseñador UX</td><td id="iMob" class="" style="width:358px">Diseño de mejoras, prototipos, blueprint visual, pruebas de experiencia de usuario, copywriting.</td><td id="uQEd" class="">65%</td></tr><tr id="246817c4-2e2d-8050-8d39-e5c0245a0bd8"><td id="iEf|" class="" style="width:35px">1</td><td id="O&lt;TH" class="" style="width:159px">Investigador UX</td><td id="iMob" class="" style="width:358px">Entrevistas, análisis cualitativo, definición de journey maps, validación continua.</td><td id="uQEd" class="">50%</td></tr><tr id="246817c4-2e2d-80a1-aa8d-cb51491c9a7e"><td id="iEf|" class="" style="width:35px">2</td><td id="O&lt;TH" class="" style="width:159px">Frontend Developer</td><td id="iMob" class="" style="width:358px">Implementación de soluciones, validaciones, mejoras visuales, flujos guiados,…</td><td id="uQEd" class="">100%</td></tr><tr id="246817c4-2e2d-80b3-98b5-dca5dede5122"><td id="iEf|" class="" style="width:35px">1</td><td id="O&lt;TH" class="" style="width:159px">Backend Developer</td><td id="iMob" class="" style="width:358px">Lógica de negocio, carga de documentos, integración con herramientas externas,…</td><td id="uQEd" class="">100%</td></tr><tr id="246817c4-2e2d-8029-9daf-faccbd54c2bd"><td id="iEf|" class="" style="width:35px">1</td><td id="O&lt;TH" class="" style="width:159px">QA Analyst</td><td id="iMob" class="" style="width:358px">Automatiza pruebas básicas, prueba funcionalidades, diseña casos borde.</td><td id="uQEd" class="">100%</td></tr><tr id="246817c4-2e2d-80fe-883a-f85c2ab03246"><td id="iEf|" class="" style="width:35px">1</td><td id="O&lt;TH" class="" style="width:159px">Data Scientist</td><td id="iMob" class="" style="width:358px">Generación de dashboards, soporte en pruebas de herramientas ML/IA, proponer mejoras de datos.</td><td id="uQEd" class="">50%</td></tr></tbody></table><p id="246817c4-2e2d-809f-852c-cf9feed2cec4" class="">
+</p><h3 id="246817c4-2e2d-8065-9b7d-d00cf18c9764" class="">🏗️ Preparación: (1 semana) </h3><p id="246817c4-2e2d-8021-854b-cd53ddc9e897" class="">Involucrar a todas las partes interesadas, definir marco regulatorio, expectativas y metas de alto nivel.</p><ul id="246817c4-2e2d-8090-a7dd-d2b6addce162" class="bulleted-list"><li style="list-style-type:disc">Alinear a stakeholders clave (tech, negocio, operaciones, compliance).</li></ul><ul id="246817c4-2e2d-8062-8e6e-d395ad26599c" class="bulleted-list"><li style="list-style-type:disc">Revisar restricciones legales y técnicas.</li></ul><ul id="246817c4-2e2d-803d-baab-c8cc7669468a" class="bulleted-list"><li style="list-style-type:disc">Definir success metrics y North Star Metric.</li></ul><p id="246817c4-2e2d-80f2-bdb4-cae061faa8c2" class="">
+</p><h3 id="246817c4-2e2d-80e5-b252-cbb5886477d7" class="">0️⃣ Quick wins y mediciones (2-4 semanas)</h3><p id="246817c4-2e2d-80b8-8b90-f52bb65fc189" class="">Reducir fricciones inmediatas, generar impacto rápido y preparar infraestructura de medición.</p><ul id="246817c4-2e2d-8090-b0bf-def3be7dc320" class="bulleted-list"><li style="list-style-type:disc"><strong>Micro-mejoras UI/UX: </strong>Placeholder claros, instrucciones y criterios de validación, copys descriptivos detallados, ejemplos visuales.</li></ul><ul id="246817c4-2e2d-80aa-8075-cfef6025d936" class="bulleted-list"><li style="list-style-type:disc"><strong>Auditoría de Tracking: </strong>Revisión de dashboards y aplicaciones de monitoreo de métricas disponibles. Revisión de eventos registrados actualmente (Mixpanel, GA4, etc.) clasificar y detectar faltantes.</li></ul><ul id="246817c4-2e2d-8094-8510-f868541a0b13" class="bulleted-list"><li style="list-style-type:disc"><strong>Medición de eventos faltantes: </strong>Instalar o redefinir tracking para eventos clave como: errores en subida de documentos, abandono, solicitudes rechazadas, subsanaciones requeridas.</li></ul><ul id="246817c4-2e2d-8058-a13f-c66b12d7f5a4" class="bulleted-list"><li style="list-style-type:disc"><strong>Adaptación de nuevos dashboards: </strong>Con eventos y mejoras detectadas.</li></ul><p id="246817c4-2e2d-80ab-93cd-f464a1524d0c" class="">
+</p><h3 id="246817c4-2e2d-80b9-bfbf-f99e3598d15b" class="">1️⃣ Descubrimiento e Investigación (2-3 semanas)</h3><p id="246817c4-2e2d-80d2-99d9-d844f636ebf7" class="">Comprender flujos, usuarios y puntos de fricción a través de análisis de datos, documentación y entrevistas. Coordinar con stakeholder y alinear expectativas.</p><ul id="246817c4-2e2d-8006-a757-c7ddd46944ec" class="bulleted-list"><li style="list-style-type:disc">Entrevistas semi-estructuradas a instaladores, revisores, clientes.</li></ul><ul id="246817c4-2e2d-8019-b2aa-ec1d162f524f" class="bulleted-list"><li style="list-style-type:disc">Service blueprint “as-is” validado y refinado.</li></ul><ul id="246817c4-2e2d-80a0-a173-cf3c314861f8" class="bulleted-list"><li style="list-style-type:disc">Análisis cuantitativo de tiempos, errores, abandonos (basado en datos existentes y recolectados en Fase 0).</li></ul><ul id="246817c4-2e2d-80bf-84ee-c44074b7b0dc" class="bulleted-list"><li style="list-style-type:disc">Segmentación de perfiles: procesos rápidos vs. friccionados.</li></ul><ul id="246817c4-2e2d-8051-b0eb-cc88f514f085" class="bulleted-list"><li style="list-style-type:disc">Definir success metrics y North Star Metric.</li></ul><p id="246817c4-2e2d-80ef-aa7f-cddec073bb04" class="">
+</p><h3 id="246817c4-2e2d-80d5-b077-e104ba1cdbe0" class="">2️⃣ <strong>Diseño y Validación Técnica (3-4 semanas)</strong></h3><p id="246817c4-2e2d-80a7-9984-ddcfd8549165" class="">Definir una solución viable y escalable con funcionalidades core y soporte a operaciones.</p><ul id="246817c4-2e2d-8032-8423-d3d8cf5455ff" class="bulleted-list"><li style="list-style-type:disc">Rediseño del service blueprint con automatizaciones (IA, validaciones en front, flujos condicionales).</li></ul><ul id="246817c4-2e2d-802f-9cfc-eaa3caf914f8" class="bulleted-list"><li style="list-style-type:disc">Prototipos y wireframes validados.</li></ul><ul id="246817c4-2e2d-808c-bdc0-cf92898861a3" class="bulleted-list"><li style="list-style-type:disc">Exploración técnica con el equipo sobre herramientas de IA/ML (OCR, Reglas, lectura automática de documentos)</li></ul><ul id="246817c4-2e2d-80ed-b351-d348bdc92f32" class="bulleted-list"><li style="list-style-type:disc">Priorización de mejoras.</li></ul><p id="246817c4-2e2d-80e9-990d-ff9b712c8609" class="">
+</p><h3 id="246817c4-2e2d-8051-8257-c15ce0b07eab" class="">3️⃣ Desarrollo (6-10 semanas)</h3><p id="246817c4-2e2d-807d-a4dc-db93ca0e39e7" class="">Construir la solución iterativamente, con foco en la automatización de revisiones y reducción de la carga operativa.</p><ul id="246817c4-2e2d-806b-a820-e9391d8d4346" class="bulleted-list"><li style="list-style-type:disc">Historias de usuario bien definidas con criterios de aceptación claros.</li></ul><ul id="246817c4-2e2d-80b5-ac7b-fa213fdcebe4" class="bulleted-list"><li style="list-style-type:disc">Integraciones backend (OCR, validadores, flujos de aprobación).</li></ul><ul id="246817c4-2e2d-80bf-a6da-eae7647230fa" class="bulleted-list"><li style="list-style-type:disc">Mejora y despliegue continuo.</li></ul><ul id="246817c4-2e2d-80c5-9717-e00a804c74b7" class="bulleted-list"><li style="list-style-type:disc">Pruebas de calidad en diferentes ambientes.</li></ul><ul id="246817c4-2e2d-80a1-a345-c8c15daa93f0" class="bulleted-list"><li style="list-style-type:disc">Pruebas frecuentes con usuarios reales (instaladores).</li></ul><ul id="246817c4-2e2d-800f-a22b-fe4746c508c0" class="bulleted-list"><li style="list-style-type:disc">Comunicación con equipos involucrados (soporte, operaciones, …)</li></ul><p id="246817c4-2e2d-805b-85d1-f0f162e887a4" class="">
+</p><h3 id="246817c4-2e2d-80d9-82d0-d8e2151e0735" class="">4️⃣ <strong>Medición, Retroalimentación y Optimización</strong></h3><p id="246817c4-2e2d-8004-921f-fb81853e2b98" class="">Fase continua para monitoreo, evaluación del impacto de cada entrega, corrección de incidentes y extensión de funcionalidades clave.</p><ul id="246817c4-2e2d-80dd-b532-e7bf1948a327" class="bulleted-list"><li style="list-style-type:disc">Dashboards con métricas clave.</li></ul><ul id="246817c4-2e2d-80e9-8a82-fd59da9e5166" class="bulleted-list"><li style="list-style-type:disc">Retroalimentación directa del equipo de operaciones e instaladores.</li></ul><ul id="246817c4-2e2d-8096-9ce3-d22cd4f1cb25" class="bulleted-list"><li style="list-style-type:disc">Roadmap de mejoras.</li></ul><p id="246817c4-2e2d-80de-bf1e-d940344a2ab5" class="">
+</p><p id="246817c4-2e2d-801f-9c46-d7e86b9e8704" class="">El Proceso de Finalización y Validación actual ofrece claras oportunidades de mejora, desde quick wins hasta rediseños estructurales. Con foco en datos, experiencia de usuario y ejecución ágil, es posible lograr un impacto real en eficiencia y satisfacción que podría generar crecimiento en varios aspectos de la actividad de Pontio. Con mi experiencia liderando iniciativas similares, estoy convencido de que podría aportar claridad, estructura y resultados tangibles en este desafío.</p><p id="247817c4-2e2d-8061-bf2a-ebfb901ca8b8" class="">
+</p></div></article><span class="sans" style="font-size:14px;padding-top:2em"></span></body></html>
